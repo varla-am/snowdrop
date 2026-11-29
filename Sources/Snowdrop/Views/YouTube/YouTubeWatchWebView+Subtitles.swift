@@ -57,7 +57,16 @@ extension YouTubeWatchWebView {
             '  box-shadow: 0 8px 28px rgba(8, 58, 140, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.28);',
             '  text-shadow: 0 1px 2px rgba(0, 40, 110, 0.5);',
             '}',
+            // The watch page hides every element but the video (`* { visibility: hidden }`),
+            // so the bubble has to opt back in, or it is drawn but never seen.
+            '#snowdrop-cc, #snowdrop-cc * { visibility: visible !important; }',
             '#snowdrop-cc .cc-line { transition: opacity 0.25s ease; }',
+            // Extra small: a slim strip low on the video instead of a bubble.
+            '#snowdrop-cc.compact {',
+            '  bottom: 2.5%; padding: 0.12em 0.9em; border-radius: 999px; line-height: 1.3;',
+            '  font-weight: 600; border-width: 0.5px;',
+            '  box-shadow: 0 3px 10px rgba(8, 58, 140, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.22);',
+            '}',
             '#snowdrop-cc .cc-line.old { opacity: 0.58; }'
         ].join('\n');
 
@@ -73,8 +82,14 @@ extension YouTubeWatchWebView {
             box.id = 'snowdrop-cc';
             box.setAttribute('aria-hidden', 'true');
             document.documentElement.appendChild(box);
-            box.style.setProperty('--cc-scale', String(config.scale || 1));
+            applyScale();
             return box;
+        }
+
+        function applyScale() {
+            var scale = config.scale || 1;
+            box.style.setProperty('--cc-scale', String(scale));
+            box.classList.toggle('compact', scale < 0.5);
         }
 
         function render() {
@@ -173,7 +188,7 @@ extension YouTubeWatchWebView {
             configure: function(next) {
                 var relayout = next.latin !== config.latin || next.lines !== config.lines;
                 for (var key in next) { config[key] = next[key]; }
-                ensureBox().style.setProperty('--cc-scale', String(config.scale || 1));
+                ensureBox(); applyScale();
                 if (relayout) { lastRaw = null; shown = []; currentCount = 0; schedule(); } else { render(); }
             }
         };

@@ -572,6 +572,14 @@ private struct YouTubeVideoWindowContent: View {
     @State private var settings = SettingsManager.shared
     @State private var isHovering = false
     @State private var isVolumeOverlayPresented = false
+    @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverEnabled
+    /// Pointer moved over the video within `idleDelay`. In fullscreen the pointer is
+    /// always "inside", so hovering alone would keep the bar up for good.
+    @State private var isRecentlyActive = true
+    @State private var lastActivity = ContinuousClock.now
+    @State private var lastPointerLocation: CGPoint?
+    @State private var isPointerOverBar = false
+    @State private var isMenuOpen = false
 
     /// Height of the top strip that moves the window. Generous enough to be
     /// an easy grab target; the top of the video carries no YouTube controls
@@ -593,6 +601,12 @@ private struct YouTubeVideoWindowContent: View {
                             self.isVolumeOverlayPresented = isPresented
                         }
                     )
+                    .onHover { hovering in
+                        self.isPointerOverBar = hovering
+                    }
+                    .onDisappear {
+                        self.isPointerOverBar = false
+                    }
                     .transition(.opacity)
                 }
             }
@@ -616,24 +630,72 @@ private struct YouTubeVideoWindowContent: View {
         .background(.black)
         .ignoresSafeArea()
         .environment(\.usesLegacyMacOS15UI, self.settings.useLegacyMacOS15UI)
-        .onHover { hovering in
-            withAnimation(.easeInOut(duration: 0.18)) {
-                self.isHovering = hovering
+        .animation(.easeInOut(duration: 0.18), value: self.showsWindowChrome)
+        .onContinuousHover { phase in
+            switch phase {
+            case let .active(location):
+                if !self.isHovering { self.isHovering = true }
+                // Layout under a resting pointer can re-report the same spot.
+                guard location != self.lastPointerLocation else { return }
+                self.lastPointerLocation = location
+                self.registerActivity()
+            case .ended:
+                self.isHovering = false
+                self.lastPointerLocation = nil
             }
-            YouTubeVideoWindowController.shared.setWindowChromeVisible(
-                hovering || self.isVolumeOverlayPresented
-            )
+        }
+        .task(id: self.isRecentlyActive) {
+            await self.hideWhenIdle()
+        }
+        // Menus track in their own run loop, so the pointer stops reporting
+        // movement while one is open; keep the bar up meanwhile.
+        .onReceive(NotificationCenter.default.publisher(for: NSMenu.didBeginTrackingNotification)) { _ in
+            self.isMenuOpen = self.isPointerOverBar
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSMenu.didEndTrackingNotification)) { _ in
+            self.isMenuOpen = false
+            self.registerActivity()
         }
         .onChange(of: self.isVolumeOverlayPresented) { _, isPresented in
-            YouTubeVideoWindowController.shared.setWindowChromeVisible(
-                self.isHovering || isPresented
-            )
+            if !isPresented { self.registerActivity() }
+        }
+        .onChange(of: self.showsWindowChrome, initial: true) { _, shows in
+            YouTubeVideoWindowController.shared.setWindowChromeVisible(shows)
+            // Hide the cursor with the bar, like any video player.
+            if !shows, self.isHovering, NSApp.isActive {
+                NSCursor.setHiddenUntilMouseMoves(true)
+            }
         }
     }
 
+    private func registerActivity() {
+        self.lastActivity = .now
+        if !self.isRecentlyActive { self.isRecentlyActive = true }
+    }
+
+    /// Clears recent activity once the pointer has rested for `idleDelay`.
+    private func hideWhenIdle() async {
+        guard self.isRecentlyActive else { return }
+        while true {
+            let deadline = self.lastActivity + YouTubeInlineControlsVisibility.idleDelay
+            guard await (try? Task.sleep(until: deadline, clock: .continuous)) != nil else { return }
+            if ContinuousClock.now >= self.lastActivity + YouTubeInlineControlsVisibility.idleDelay { break }
+        }
+        self.isRecentlyActive = false
+    }
+
+    /// Shown while the pointer is over the window and the user is active (or the
+    /// video is paused, or the pointer rests on the bar), and while a menu or the
+    /// volume capsule is open. After `idleDelay` without movement it fades away.
     private var showsWindowChrome: Bool {
         YouTubeVideoWindowLevelPolicy.shouldShowChrome(
-            isWindowHovered: self.isHovering,
+            isWindowHovered: self.isHovering && YouTubeInlineControlsVisibility.shouldShow(
+                isPlaying: self.youtubePlayer.isPlaying,
+                isRecentlyActive: self.isRecentlyActive,
+                isPointerOverControls: self.isPointerOverBar,
+                isControlPopupOpen: self.isMenuOpen,
+                isAssistiveNavigationActive: self.isVoiceOverEnabled
+            ),
             isVolumeOverlayPresented: self.isVolumeOverlayPresented
         )
     }

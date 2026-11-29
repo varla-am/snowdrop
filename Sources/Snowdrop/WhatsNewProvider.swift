@@ -11,6 +11,28 @@ enum WhatsNewProvider {
     /// Static fallback entries used when the network is unavailable.
     static let fallbackCollection: [WhatsNew] = [
         WhatsNew(
+            version: "1.5.2",
+            title: "What's New in Snowdrop 1.5.2",
+            features: [
+                .init(
+                    icon: "captions.bubble",
+                    title: "Subtitles Show Up Again",
+                    subtitle: "Snowdrop's subtitle bubble was drawn but hidden; now you can see it"
+                ),
+                .init(
+                    icon: "textformat.size.smaller",
+                    title: "Extra Small Subtitles",
+                    subtitle: "A slim strip low on the video, for when you barely want them"
+                ),
+                .init(
+                    icon: "rectangle.bottomthird.inset.filled",
+                    title: "Controls Fade in Full Screen",
+                    subtitle: "The player bar and cursor hide after a few still seconds while the video plays"
+                ),
+            ],
+            learnMoreURL: URL(string: "https://github.com/varla-am/kaset-snowdrop/releases")
+        ),
+        WhatsNew(
             version: "1.5.1",
             title: "What's New in Snowdrop 1.5.1",
             features: [

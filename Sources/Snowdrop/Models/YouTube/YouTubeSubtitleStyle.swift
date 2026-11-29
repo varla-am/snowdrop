@@ -20,6 +20,7 @@ final class YouTubeSubtitleStyle {
 
     static var sizeOptions: [SizeOption] {
         [
+            SizeOption(scale: 0.4, name: String(localized: "Extra small")),
             SizeOption(scale: 0.75, name: String(localized: "Small")),
             SizeOption(scale: 1.0, name: String(localized: "Medium")),
             SizeOption(scale: 1.35, name: String(localized: "Large")),
@@ -62,7 +63,7 @@ final class YouTubeSubtitleStyle {
     private init() {
         let defaults = UserDefaults.standard
         let savedScale = defaults.double(forKey: Keys.scale)
-        self.scale = savedScale > 0 ? min(max(savedScale, 0.5), 3) : 1
+        self.scale = savedScale > 0 ? min(max(savedScale, 0.4), 3) : 1
         let savedLines = defaults.integer(forKey: Keys.lines)
         self.lines = Self.lineOptions.contains(savedLines) ? savedLines : 2
         self.japaneseLatin = defaults.bool(forKey: Keys.latin)
