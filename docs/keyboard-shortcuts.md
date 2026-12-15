@@ -13,7 +13,6 @@ Kaset provides keyboard control for playback and navigation while preserving sta
 | `⌘↓`     | Volume down                         |
 | `⌘S`     | Toggle shuffle (off/on; the player-bar control also cycles to Smart Shuffle) |
 | `⌘R`     | Cycle repeat mode (Off → All → One) |
-| `⇧⌘M`    | Switch to Mini Player               |
 
 Mute is still available from the Playback menu and AppleScript, but Kaset intentionally does not assign a default mute shortcut so the native macOS minimize shortcut (`⌘M`) continues to work.
 
@@ -28,6 +27,20 @@ While a YouTube video is the active player, the YouTube letter keys work too (no
 | `F`      | Toggle fullscreen     |
 
 Playback shortcuts are source-aware where both sources implement an equivalent action: play/pause, skip, seek, and volume route to regular YouTube when a YouTube video was the last active playback source. Shuffle, repeat, queue, and lyrics remain YouTube Music concepts.
+
+## Watch Mode
+
+`⌥⌘T` (Window > Enter Watch Mode) opens the full-screen controller layout of YouTube in its own window. Inside it:
+
+| Key or button           | Action                                  |
+| ----------------------- | --------------------------------------- |
+| Arrows, D-pad, stick    | Move the selection                      |
+| `Return`, A             | Open the video / Play or pause          |
+| `Space`, Y              | Play / Pause                            |
+| `⇧←`, `⇧→`, LT, RT      | Back / forward 10 seconds               |
+| `←`, `→` while playing  | Back / forward 10 seconds               |
+| `[`, `]`, LB, RB        | Previous / next tab                     |
+| `Esc`, B, Menu          | Back, and leave Watch from the Home tab |
 
 ## Navigation
 

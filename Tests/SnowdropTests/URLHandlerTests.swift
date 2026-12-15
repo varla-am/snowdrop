@@ -210,4 +210,10 @@ struct URLHandlerTests {
 
         #expect(result == nil)
     }
+
+    @Test("snowdrop://watch opens Watch mode")
+    func watchURL() throws {
+        let url = try #require(URL(string: "snowdrop://watch"))
+        #expect(URLHandler.parse(url) == .watch)
+    }
 }

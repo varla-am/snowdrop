@@ -624,6 +624,11 @@ struct SnowdropApp: App {
                 }
                 .keyboardShortcut("m", modifiers: [.command, .shift])
 
+                Button("Enter Watch Mode") {
+                    self.enterWatchMode()
+                }
+                .keyboardShortcut("t", modifiers: [.command, .option])
+
                 Button(OverlayController.shared.isVisible ? "Hide Floating Player" : "Show Floating Player") {
                     OverlayController.shared.toggle(playerService: self.playerService, youtubePlayer: self.youtubePlayerService)
                 }
@@ -848,8 +853,23 @@ struct SnowdropApp: App {
         self.handleParsedContent(content)
     }
 
+    private func enterWatchMode() {
+        WatchModeController.shared.enter(
+            authService: self.authService,
+            webKitManager: self.webKitManager,
+            client: self.sharedYouTubeClient
+        ) {
+            self.youtubePlayerService.pause()
+            Task { await self.playerService.pause() }
+        }
+    }
+
     /// Handles parsed URL content.
     private func handleParsedContent(_ content: URLHandler.ParsedContent) {
+        if content == .watch {
+            self.enterWatchMode()
+            return
+        }
         self.showMainWindow()
 
         switch content {
@@ -874,6 +894,9 @@ struct SnowdropApp: App {
                 usesCookieFreeDataStore: self.authService.shouldUseCookieFreePlaybackDataStore
             )
             self.youtubePlayerService.popOutToWindow()
+
+        case .watch:
+            break
 
         case .playlist, .album, .artist:
             // Only song playback is supported via URL scheme

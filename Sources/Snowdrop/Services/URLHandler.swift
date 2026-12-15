@@ -37,6 +37,9 @@ enum URLHandler {
 
         /// A regular YouTube video to play (switches to the video source).
         case youtubeVideo(videoId: String)
+
+        /// The living-room Watch layout (`snowdrop://watch`).
+        case watch
     }
 
     // MARK: - URL Parsing
@@ -104,6 +107,9 @@ enum URLHandler {
         let queryItems = components?.queryItems ?? []
 
         switch host {
+        case "watch":
+            return .watch
+
         case "play":
             // snowdrop://play?v=videoId
             if let videoId = Self.queryValue(for: "v", in: queryItems), !videoId.isEmpty {

@@ -21,6 +21,7 @@
 - **📱 Shorts**: A vertical Shorts player with like, dislike, share and next/previous buttons
 - **💽 Floating Player**: Floating overlay that shows what is playing, a song or a YouTube video, and lets you control it
 - **💬 Subtitles**: A YouTube-style CC button in the player bar. Click to toggle, right-click to pick a language
+- **📺 Watch Mode**: A full-screen YouTube made for a controller or a remote, in its own window with its own player. Open it from the Window menu (⌥⌘T) or with `snowdrop://watch`
 - **🎨 Themes**: Several color themes, adjustable window transparency and blur
 - **🔧 Other**: Almost all features from Kaset: https://github.com/sozercan/kaset
 
@@ -31,7 +32,7 @@
 
 <h3 align="center"><b>🔧 Installation</b></h3>
 
-- Download `Snowdrop-v1.5.2-nfc2.dmg` from the [latest release](https://github.com/varla-am/snowdrop/releases/tag/release-v1.5.2-nfc2) (Nightly Feature Commit 2)
+- Download `Snowdrop-v1.6.0.dmg` from the [latest release](https://github.com/varla-am/snowdrop/releases/tag/release-v1.6.0)
 - Open the `.dmg` file
 - Drag Snowdrop down onto the Applications folder
 - Gatekeeper will block the app from launching because it's not notarized, bypass it by clicking _Right Click -> Open_ or _System Settings -> Privacy & Security -> Open Anyway_

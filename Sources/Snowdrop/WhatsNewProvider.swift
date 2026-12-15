@@ -11,6 +11,28 @@ enum WhatsNewProvider {
     /// Static fallback entries used when the network is unavailable.
     static let fallbackCollection: [WhatsNew] = [
         WhatsNew(
+            version: "1.6.0",
+            title: "What's New in Snowdrop 1.6.0",
+            features: [
+                .init(
+                    icon: "tv",
+                    title: "Watch Mode",
+                    subtitle: "A full-screen YouTube made for a controller or a remote, in its own window with its own player"
+                ),
+                .init(
+                    icon: "gamecontroller",
+                    title: "Controller and Keyboard",
+                    subtitle: "D-pad, stick and buttons, or the arrow keys, Return, Space and Esc"
+                ),
+                .init(
+                    icon: "command",
+                    title: "Enter Watch Mode",
+                    subtitle: "Window menu or Option-Command-T; snowdrop://watch opens it from anywhere"
+                ),
+            ],
+            learnMoreURL: URL(string: "https://github.com/varla-am/kaset-snowdrop/releases")
+        ),
+        WhatsNew(
             version: "1.5.2",
             title: "What's New in Snowdrop 1.5.2",
             features: [
